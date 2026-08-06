@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<!-- SEO -->
+<title>地圖多點中心點計算｜幾何中心、最近可行走點、路徑公平會面點</title>
+<meta name="description" content="輸入或點選 2～5 個地點，免費計算幾何中心、最近可行走的中心點，以及讓大家步行距離最平均的路徑公平會面點。純前端、免金鑰、免註冊，適合約朋友選聚會地點。">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://shiuan125.github.io/MapRoutingBalance/">
+
+<!-- Open Graph / 社群分享預覽 -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="地圖多點中心點計算">
+<meta property="og:description" content="輸入或點選 2～5 個地點，免費計算幾何中心、最近可行走的中心點，以及路徑公平的會面點。">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:url" content="https://shiuan125.github.io/MapRoutingBalance/">
+
+<!-- Twitter Card -->
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="地圖多點中心點計算">
+<meta name="twitter:description" content="輸入或點選 2～5 個地點，免費計算幾何中心、最近可行走的中心點，以及路徑公平的會面點。">
+
+<!-- Favicon（內嵌 SVG，無需額外檔案） -->
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%8D%3C/text%3E%3C/svg%3E">
+
+<!--
+  內容安全政策（CSP）：限制頁面只能載入下列這幾個來源，降低被注入惡意腳本/樣式的風險。
+  - script-src / style-src：僅允許本站檔案與 Leaflet CDN（unpkg）
+  - img-src：地圖圖磚（CARTO）、Leaflet 自身圖示（unpkg）、data: 給內嵌 favicon 使用
+  - connect-src：Nominatim（地名搜尋）、OSRM（最近可行走點／路徑公平點）兩個免金鑰服務
+  - 其餘一律預設拒絕（default-src 'none'）
+  註：CSP 若透過 <meta> 標籤設定，frame-ancestors 等少數指令不會被瀏覽器套用，
+      這幾項只能靠伺服器端的 HTTP 標頭達成，GitHub Pages 無法自訂回應標頭，故此處省略。
+-->
+<meta http-equiv="Content-Security-Policy" content="
+  default-src 'none';
+  base-uri 'self';
+  script-src 'self' https://unpkg.com;
+  style-src 'self' https://unpkg.com;
+  img-src 'self' data: https://unpkg.com https://*.basemaps.cartocdn.com;
+  connect-src 'self' https://nominatim.openstreetmap.org https://router.project-osrm.org;
+  form-action 'self';
+">
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>地圖多點中心點計算</h1>
+    <p>依序設定 2～5 個地點，系統自動計算幾何中心（座標平均值）</p>
+  </header>
+  <div id="main">
+    <div id="panel">
+      <div class="section-title">F2 搜尋地名設點</div>
+      <div id="search-row">
+        <input id="search-input" type="text" placeholder="輸入地名，如「中正紀念堂」" />
+        <button id="search-btn">搜尋</button>
+      </div>
+      <div id="status"></div>
+      <div id="candidate-list"></div>
+
+      <div class="section-title">F1 地圖點選設點</div>
+      <p class="hint">直接在右方地圖上點擊，即可依序新增地點。</p>
+
+      <div class="section-title">已設定的地點</div>
+      <div id="point-count">目前 <strong id="count-num">0</strong> / 5 個地點（最少 2 個）</div>
+      <ul id="point-list"></ul>
+
+      <div id="actions">
+        <button id="calc-btn" disabled>計算中心點</button>
+        <button id="clear-btn" class="secondary">清除重設</button>
+      </div>
+
+      <div id="center-result">
+        <div><span class="legend-dot legend-dot-accent"></span>幾何中心座標：</div>
+        <div class="coord-val" id="center-coord">-</div>
+        <div id="walkable-row" class="sub-row">
+          <div><span class="legend-dot legend-dot-walkable"></span>最近可行走中心點：</div>
+          <div class="coord-val" id="walkable-coord">-</div>
+          <div class="hint" id="walkable-note"></div>
+        </div>
+        <div id="fair-row" class="sub-row">
+          <div><span class="legend-dot legend-dot-fair"></span>路徑公平中心點：</div>
+          <div class="coord-val" id="fair-coord">-</div>
+          <div class="hint" id="fair-note"></div>
+        </div>
+      </div>
+    </div>
+    <div id="map"></div>
+  </div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
